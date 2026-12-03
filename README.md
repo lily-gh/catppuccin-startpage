@@ -142,6 +142,59 @@ additionalClocks: [
 ],
 ```
 
+## 🖥️ Desktop launcher (macOS)
+
+An optional [Tauri 2](https://v2.tauri.app) wrapper turns this startpage into a resident desktop launcher: summon it from anywhere with **Command+Option+L**, click a bookmark or run a search, and the link opens in [Zen](https://zen-browser.app) **private browsing by default**. The browser / new-tab version is completely unaffected — the desktop adapter ([`src/launcher-bridge.js`](src/launcher-bridge.js)) is inert when the Tauri API is absent.
+
+### Prerequisites
+
+- Rust + Cargo and the macOS Command Line Tools (`xcode-select --install`).
+- The Tauri 2 CLI. Recent `tauri-cli` requires rustc ≥ 1.92; if you are on an older toolchain (e.g. Homebrew rustc 1.87), pin it: `cargo install tauri-cli --version '=2.11.5' --locked`.
+- [Zen](https://zen-browser.app) installed at `/Applications/Zen.app`.
+
+### Develop and build
+
+```sh
+just tauri-dev     # stage dist/ and run the launcher in development
+just tauri-build   # stage dist/ and build the installable .app
+```
+
+`just dist` stages only the web assets (`index.html`, `src/`, `userconfig.js`) into a git-ignored `dist/`, which Tauri packages — your `.git`, docs and other repo files are never bundled. The built app lands at `src-tauri/target/release/bundle/macos/Catppuccin Launcher.app`.
+
+Install by copying it to `~/Applications` (or `/Applications`). The first launch is unsigned, so Gatekeeper may require **System Settings → Privacy & Security → Open Anyway**; this project does not disable Gatekeeper for you.
+
+### Using it
+
+- **Command+Option+L** toggles the launcher (show/hide) from any app. The window starts hidden and centred, frameless and always-on-top.
+- **Escape** or clicking outside hides it without losing state.
+- Clicking a bookmark or submitting a search opens it in **Zen private browsing** and hides the launcher.
+- There is no Dock icon. Use the **menu-bar icon → Quit** to exit, or **→ Show Launcher** to summon it.
+
+### Private vs normal browsing
+
+Links open in private browsing unless you opt out per link in `userconfig.js`:
+
+```javascript
+{ name: "Work mail", url: "https://mail.example.com", private: false }
+```
+
+`private: false` emits `data-private="false"` and routes the link through Zen's normal-window flag instead. This only affects the desktop launcher; the browser version ignores it.
+
+> **Normal-route caveat:** the private route (`--private-window`) is verified. The normal route uses `--new-tab`, which on Firefox-derived browsers may land in a currently-focused *private* window. Test it with both window types open; if it is unreliable on your setup, change `mode_flag` in [`src-tauri/src/browser.rs`](src-tauri/src/browser.rs) to `--new-window` and rebuild. The launcher never silently falls back to a non-Zen browser.
+
+### Start at login (optional, no auto-registration)
+
+Add the installed `.app` under **System Settings → General → Login Items & Extensions → Open at Login**. It starts hidden; the shortcut works immediately.
+
+### Changing the shortcut
+
+Edit `toggle_shortcut()` in [`src-tauri/src/lib.rs`](src-tauri/src/lib.rs) (default `Modifiers::SUPER | Modifiers::ALT` + `Code::KeyL`, i.e. Command+Option+L) and rebuild. If the chosen combination is already claimed by another app, registration fails — the launcher logs it and stays reachable via the menu-bar icon.
+
+### Troubleshooting
+
+- **"Could not start Zen"** — Zen is not at `/Applications/Zen.app`. Install it or adjust `zen_executable()` in `src-tauri/src/browser.rs`.
+- **Shortcut does nothing** — another app owns Command+Option+L; rebind as above, or use the menu-bar **Show Launcher**.
+
 ## 🖼️ Available Banners
 
 | banner_01                                           | banner_02                                           | banner_03                                           | banner_04                                           |

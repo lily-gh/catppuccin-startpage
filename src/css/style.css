@@ -59,3 +59,23 @@ tabs-list {
     height: 100dvh;
   }
 }
+
+/* Desktop launcher only: the Tauri window is frameless and transparent, so we
+   round and clip the page content to give the window rounded corners. The
+   browser page is unaffected (the data-tauri attribute is set only by the
+   desktop bridge). */
+html[data-tauri],
+html[data-tauri] body {
+  background-color: transparent;
+}
+
+html[data-tauri] body {
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+html[data-tauri] tabs-list {
+  border-radius: 12px;
+  overflow: hidden;
+}
+

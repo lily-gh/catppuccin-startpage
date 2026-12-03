@@ -42,7 +42,7 @@ class Links extends Component {
               .map(
                 (link) => `
                   <div class="link-info">
-                    <a href="${link.url}" target="${link.openInNewTab === false ? "_self" : "_blank"}">
+                    <a href="${link.url}" target="${link.openInNewTab === false ? "_self" : "_blank"}"${link.private === false ? ' data-private="false"' : ""}>
                       ${Links.getIcon(link)}
                       ${link.name ? `<p class="link-name">${link.name}</p>` : ""}
                     </a>
@@ -219,6 +219,17 @@ class Tabs extends Component {
           background: ${CONFIG.palette.base};
           padding: 5%;
           flex-wrap: wrap;
+          box-sizing: border-box;
+          /* Allow long link lists to scroll within the fixed-height panel
+             instead of being clipped. The scrollbar is hidden to preserve the
+             clean look; a scrollbar only engages when content overflows. */
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          scrollbar-width: none;
+      }
+
+      .categories .links::-webkit-scrollbar {
+          display: none;
       }
 
       .categories .links li {
@@ -1254,6 +1265,16 @@ class Statusbar extends Component {
   }
 
   /**
+   * Checks whether the page is running inside the Tauri desktop launcher.
+   * In the desktop app the mouse wheel scrolls the links within a section
+   * instead of switching tabs; the browser keeps wheel-based tab navigation.
+   * @returns {boolean} True when running inside the desktop launcher
+   */
+  isDesktopApp() {
+    return typeof window !== "undefined" && !!window.__TAURI__;
+  }
+
+  /**
    * Loads a tab background only when the desktop layout can display it
    * @param {Element} category - The tab panel whose background should be loaded
    */
@@ -1322,6 +1343,9 @@ class Statusbar extends Component {
   handleWheelScroll(event) {
     if (!event) return;
     if (this.isMobileLayout()) return;
+    // Desktop launcher: let the wheel scroll the links natively instead of
+    // switching tabs (the section link lists are scrollable there).
+    if (this.isDesktopApp()) return;
 
     const { target } = event;
     const wheelDelta = event.deltaY ?? -event.wheelDelta;
@@ -1685,7 +1709,13 @@ class Search extends Component {
       const fullInput = target.value.trim();
 
       if (this.isValidUrl(fullInput)) {
-        window.location = this.formatUrl(fullInput);
+        const formatted = this.formatUrl(fullInput);
+        // Desktop launcher: route through Zen instead of navigating the WebView.
+        if (window.__LAUNCHER_OPEN__) {
+          window.__LAUNCHER_OPEN__(formatted, true);
+          return;
+        }
+        window.location = formatted;
         return;
       }
 
@@ -1695,7 +1725,13 @@ class Search extends Component {
         args = args.slice(1);
       }
 
-      window.location = engine + encodeURI(args.join(' '));
+      const query = engine + encodeURI(args.join(' '));
+      // Desktop launcher: route through Zen instead of navigating the WebView.
+      if (window.__LAUNCHER_OPEN__) {
+        window.__LAUNCHER_OPEN__(query, true);
+        return;
+      }
+      window.location = query;
     }
   }
 

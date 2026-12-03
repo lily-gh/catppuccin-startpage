@@ -243,7 +243,13 @@ class Search extends Component {
       const fullInput = target.value.trim();
 
       if (this.isValidUrl(fullInput)) {
-        window.location = this.formatUrl(fullInput);
+        const formatted = this.formatUrl(fullInput);
+        // Desktop launcher: route through Zen instead of navigating the WebView.
+        if (window.__LAUNCHER_OPEN__) {
+          window.__LAUNCHER_OPEN__(formatted, true);
+          return;
+        }
+        window.location = formatted;
         return;
       }
 
@@ -253,7 +259,13 @@ class Search extends Component {
         args = args.slice(1);
       }
 
-      window.location = engine + encodeURI(args.join(' '));
+      const query = engine + encodeURI(args.join(' '));
+      // Desktop launcher: route through Zen instead of navigating the WebView.
+      if (window.__LAUNCHER_OPEN__) {
+        window.__LAUNCHER_OPEN__(query, true);
+        return;
+      }
+      window.location = query;
     }
   }
 

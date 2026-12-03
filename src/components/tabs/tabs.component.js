@@ -42,7 +42,7 @@ class Links extends Component {
               .map(
                 (link) => `
                   <div class="link-info">
-                    <a href="${link.url}" target="${link.openInNewTab === false ? "_self" : "_blank"}">
+                    <a href="${link.url}" target="${link.openInNewTab === false ? "_self" : "_blank"}"${link.private === false ? ' data-private="false"' : ""}>
                       ${Links.getIcon(link)}
                       ${link.name ? `<p class="link-name">${link.name}</p>` : ""}
                     </a>
@@ -219,6 +219,17 @@ class Tabs extends Component {
           background: ${CONFIG.palette.base};
           padding: 5%;
           flex-wrap: wrap;
+          box-sizing: border-box;
+          /* Allow long link lists to scroll within the fixed-height panel
+             instead of being clipped. The scrollbar is hidden to preserve the
+             clean look; a scrollbar only engages when content overflows. */
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          scrollbar-width: none;
+      }
+
+      .categories .links::-webkit-scrollbar {
+          display: none;
       }
 
       .categories .links li {

@@ -312,6 +312,16 @@ class Statusbar extends Component {
   }
 
   /**
+   * Checks whether the page is running inside the Tauri desktop launcher.
+   * In the desktop app the mouse wheel scrolls the links within a section
+   * instead of switching tabs; the browser keeps wheel-based tab navigation.
+   * @returns {boolean} True when running inside the desktop launcher
+   */
+  isDesktopApp() {
+    return typeof window !== "undefined" && !!window.__TAURI__;
+  }
+
+  /**
    * Loads a tab background only when the desktop layout can display it
    * @param {Element} category - The tab panel whose background should be loaded
    */
@@ -380,6 +390,9 @@ class Statusbar extends Component {
   handleWheelScroll(event) {
     if (!event) return;
     if (this.isMobileLayout()) return;
+    // Desktop launcher: let the wheel scroll the links natively instead of
+    // switching tabs (the section link lists are scrollable there).
+    if (this.isDesktopApp()) return;
 
     const { target } = event;
     const wheelDelta = event.deltaY ?? -event.wheelDelta;

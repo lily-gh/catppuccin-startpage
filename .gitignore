@@ -18,3 +18,8 @@ Thumbs.db
 # Misc
 .cache/
 .tmp/
+
+# Tauri desktop launcher
+/dist/
+/src-tauri/target/
+/src-tauri/gen/

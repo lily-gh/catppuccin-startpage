@@ -20,3 +20,20 @@ bundle:
 build-awoo:
     printf '@import url("https://fonts.googleapis.com/css?family=Roboto:300,400,500,700");\n' > src/css/awoo.min.css
     tail -n +2 src/css/awoo-local.min.css >> src/css/awoo.min.css
+
+# Stage only the web assets into dist/ for the Tauri bundle (keeps .git, docs, etc. out).
+dist:
+    rm -rf dist
+    mkdir -p dist
+    cp index.html dist/
+    cp userconfig.js dist/
+    cp -R src dist/src
+    find dist -name '.DS_Store' -delete
+
+# Run the desktop launcher in development (rebuilds dist first).
+tauri-dev: dist
+    cargo tauri dev
+
+# Build the installable desktop launcher (rebuilds dist first).
+tauri-build: dist
+    cargo tauri build --bundles app
