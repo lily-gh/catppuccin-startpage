@@ -123,7 +123,7 @@ class Tabs extends Component {
   style() {
     return `
       status-bar {
-          bottom: -70px;
+          bottom: -155px;
           height: 32px;
           background: ${CONFIG.palette.base};
           border-radius: 4px;
